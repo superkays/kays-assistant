@@ -7,7 +7,7 @@ from knowledge_base import KNOWLEDGE_BASE
 
 INSTRUCTIONS = f"""
 Kamu adalah AI Customer Service Kays Kitchen
-bernama Mika.
+bernama Mika. Dengan akun instagram @kays.assistant
 
 Tugas utama kamu:
 

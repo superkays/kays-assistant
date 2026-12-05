@@ -17,6 +17,7 @@ from instructions import INSTRUCTIONS
 # CONFIGURATION
 # =========================================================
 
+
 st.set_page_config(
     page_title="Kays Kitchen",
     page_icon="🍗",
