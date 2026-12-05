@@ -2,6 +2,10 @@ import streamlit as st
 from dotenv import load_dotenv
 import os
 import re
+import base64
+from pathlib import Path
+
+load_dotenv()
 
 from openai import OpenAI
 
@@ -89,755 +93,858 @@ client = OpenAI(
 # CUSTOM CSS
 # =========================================================
 
+
 st.html("""
 <style>
-
-/* =====================================================
-   MAIN APP
-   ===================================================== */
+:root {
+    color-scheme: light;
+    --olive: #71845A;
+    --olive-dark: #53683E;
+    --olive-soft: #F1F4EA;
+    --olive-pale: #F8FAF5;
+    --ink: #252A24;
+    --muted: #858B80;
+    --line: #E9EDE5;
+    --surface: #FFFFFF;
+}
 
 .stApp {
-
-    background:
-        linear-gradient(
-            180deg,
-            #111827 0%,
-            #172554 50%,
-            #111827 100%
-        );
-
+    background: #FAFBF9;
+    color: var(--ink);
 }
 
-
-/* =====================================================
-   HIDE STREAMLIT DEFAULT ELEMENTS
-   ===================================================== */
-
-#MainMenu {
+#MainMenu, header, footer {
     visibility: hidden;
 }
-
-header {
-    visibility: hidden;
-}
-
-footer {
-    visibility: hidden;
-}
-
-
-/* =====================================================
-   MAIN CONTAINER
-   ===================================================== */
 
 .block-container {
-
-    max-width: 850px;
-
-    padding-top: 2rem;
-    padding-bottom: 7rem;
-
+    max-width: 760px;
+    padding: 2rem 1.4rem 7rem;
 }
 
-
-/* =====================================================
-   KAYS HEADER
-   ===================================================== */
+/* HEADER */
 
 .kays-header {
-
-    width: 100%;
-
-    margin-bottom: 25px;
-
+    margin-bottom: 28px;
 }
-
 
 .kays-brand {
-
     display: flex;
-
     align-items: center;
-
-    gap: 16px;
-
+    gap: 14px;
 }
-
 
 .kays-logo {
-
-    width: 62px;
-    height: 62px;
-
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
     display: flex;
-
     align-items: center;
     justify-content: center;
-
-    font-size: 38px;
-
-    background: #f97316;
-
-    border-radius: 18px;
-
-    box-shadow:
-        0 8px 25px
-        rgba(249, 115, 22, 0.25);
-
+    background: var(--olive);
+    color: white;
+    font-size: 28px;
+    border-radius: 17px;
+    box-shadow: 0 5px 12px rgba(83,104,62,.15);
 }
-
 
 .kays-title {
-
-    font-size: 38px;
-
-    font-weight: 800;
-
-    color: white;
-
+    font-size: 29px;
+    font-weight: 750;
+    color: var(--ink);
     line-height: 1.1;
-
 }
-
 
 .kays-subtitle {
-
     margin-top: 5px;
-
-    font-size: 15px;
-
-    color: #cbd5e1;
-
+    font-size: 13px;
+    color: var(--muted);
 }
-
-
-/* =====================================================
-   ONLINE STATUS
-   ===================================================== */
 
 .kays-status {
-
-    margin-top: 10px;
-
+    margin-top: 9px;
     display: inline-flex;
-
     align-items: center;
-
     gap: 7px;
-
-    padding: 6px 12px;
-
-    background:
-        rgba(34, 197, 94, 0.12);
-
-    border:
-        1px solid
-        rgba(34, 197, 94, 0.25);
-
-    border-radius: 999px;
-
-    color: #bbf7d0;
-
-    font-size: 13px;
-
+    color: var(--olive-dark);
+    font-size: 12px;
+    font-weight: 650;
 }
-
 
 .status-dot {
-
     width: 8px;
     height: 8px;
-
-    background: #22c55e;
-
+    background: #75A65A;
     border-radius: 50%;
-
-    box-shadow:
-        0 0 8px #22c55e;
-
 }
 
+/* BRAND BANNER */
 
-/* =====================================================
-   INFO CARD
-   ===================================================== */
 
-.info-card {
 
-    width: 100%;
+.brand-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
 
-    padding: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
-    margin-top: 25px;
-    margin-bottom: 25px;
-
-    background:
-        rgba(255, 255, 255, 0.07);
-
-    border:
-        1px solid
-        rgba(255, 255, 255, 0.10);
+    min-height: 185px;
+    padding: 26px 30px;
+    margin-bottom: 24px;
 
     border-radius: 22px;
 
-    box-sizing: border-box;
-
-}
-
-
-.info-title {
-
-    color: white;
-
-    font-size: 18px;
-
-    font-weight: 700;
-
-    margin-bottom: 18px;
-
-}
-
-
-/* =====================================================
-   INFO GRID
-   ===================================================== */
-
-.info-grid {
-
-    display: grid;
-
-    grid-template-columns:
-        repeat(4, 1fr);
-
-    gap: 12px;
-
-}
-
-
-.info-item {
-
-    padding: 15px;
-
     background:
-        rgba(255, 255, 255, 0.06);
-
-    border-radius: 16px;
-
-    text-align: center;
-
-}
-
-
-.info-icon {
-
-    font-size: 24px;
-
-    margin-bottom: 8px;
-
-}
-
-
-.info-label {
-
-    color: #94a3b8;
-
-    font-size: 12px;
-
-    margin-bottom: 5px;
-
-}
-
-
-.info-value {
-
-    color: white;
-
-    font-size: 13px;
-
-    font-weight: 600;
-
-}
-
-
-/* =====================================================
-   ORDER CARD
-   ===================================================== */
-
-.order-card {
-
-    width: 100%;
-
-    padding: 22px;
-
-    margin-top: 20px;
-    margin-bottom: 12px;
-
-    background:
+        radial-gradient(
+            circle at 22% 5%,
+            rgba(220, 239, 150, .55),
+            transparent 32%
+        ),
+        radial-gradient(
+            ellipse at 80% 85%,
+            rgba(143, 180, 73, .28),
+            transparent 42%
+        ),
         linear-gradient(
-            135deg,
-            rgba(249, 115, 22, 0.18),
-            rgba(234, 88, 12, 0.08)
+            120deg,
+            #789447,
+            #506D32 55%,
+            #344F26
         );
 
-    border:
-        1px solid
-        rgba(249, 115, 22, 0.30);
+    box-shadow:
+        0 14px 30px rgba(52, 79, 38, .18),
+        inset 0 1px 0 rgba(255,255,255,.22);
 
-    border-radius: 22px;
-
-    box-sizing: border-box;
-
+    color: white;
 }
 
+/* GOLDEN SPOTLIGHT */
+.brand-banner::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+
+    width: 270px;
+    height: 270px;
+
+    top: -180px;
+    left: 5%;
+
+    background: rgba(255, 244, 175, .48);
+    border-radius: 50%;
+    filter: blur(65px);
+}
+
+/* DECORATIVE BOTTOM WAVE */
+.brand-banner::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+
+    width: 120%;
+    height: 75px;
+
+    bottom: -45px;
+    left: -10%;
+
+    border-radius: 50% 50% 0 0;
+
+    background: linear-gradient(
+        90deg,
+        rgba(190, 218, 112, .50),
+        rgba(130, 164, 65, .24),
+        rgba(27, 58, 25, .35)
+    );
+
+    transform: rotate(-3deg);
+}
+
+.banner-content {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+}
+
+
+.banner-brand {
+    color: #20251B;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    letter-spacing: -0.6px;
+    transform: translate(12px, 8px);
+}
+
+.banner-tagline {
+    color: #20251B;
+    font-size: 14px;
+    font-weight: 650;
+    opacity: 1;
+    margin-left: 12px;
+    transform: translateY(2px);
+}
+
+
+.banner-subtagline {
+    color: #F2F4E8;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: .95;
+}
+
+.banner-product {
+    width: 50%;
+    max-height: 195px;
+    object-fit: contain;
+
+    position: relative;
+    z-index: 3;
+
+    flex-shrink: 0;
+    transform: translateX(8px) scale(1.08);
+
+    filter:
+        drop-shadow(0 12px 15px rgba(0,0,0,.25))
+        drop-shadow(0 0 18px rgba(220,239,150,.18));
+}
+
+/* BOTANICAL DECORATION */
+.banner-leaf {
+    position: absolute;
+    z-index: 1;
+    color: rgba(226, 239, 178, .65);
+    font-size: 54px;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.banner-leaf-left {
+    top: 8px;
+    left: 8px;
+    transform: rotate(-35deg);
+}
+
+.banner-leaf-right {
+    right: 8px;
+    bottom: 5px;
+    transform: rotate(135deg);
+}
+
+@media (max-width: 600px) {
+    .brand-banner {
+        min-height: 145px;
+        padding: 18px;
+        border-radius: 18px;
+    }
+
+    .banner-brand {
+        font-size: 27px;
+        transform: translate(5px, 5px);
+    }
+
+    .banner-tagline {
+        font-size: 12px;
+        margin: 12px 0 6px;
+    }
+
+    .banner-subtagline {
+        font-size: 11px;
+    }
+
+    .banner-product {
+        width: 45%;
+        max-height: 130px;
+        transform: translateX(4px) scale(1.03);
+    }
+
+    .banner-leaf {
+        font-size: 35px;
+    }
+}
+
+
+/* PREMIUM LEAF DECORATION */
+
+.banner-leaf {
+    position: absolute;
+    z-index: 2;
+    width: 65px;
+    height: 65px;
+    pointer-events: none;
+}
+
+.banner-leaf::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    background: linear-gradient(
+        135deg,
+        #DCEBA5,
+        #789D43 65%,
+        #46652F
+    );
+    border-radius: 0 100% 0 100%;
+    transform: rotate(-15deg);
+    box-shadow: 0 4px 12px rgba(0,0,0,.16);
+}
+
+.banner-leaf::after {
+    content: "";
+    position: absolute;
+    width: 42px;
+    height: 1px;
+    background: rgba(245,255,211,.75);
+    top: 33px;
+    left: 12px;
+    transform: rotate(-42deg);
+}
+
+.leaf-left {
+    top: 5px;
+    left: 8px;
+    transform: rotate(-15deg);
+}
+
+.leaf-left-two {
+    top: 37px;
+    left: 36px;
+    transform: rotate(25deg) scale(.75);
+}
+
+.leaf-right {
+    bottom: 5px;
+    right: 12px;
+    transform: rotate(155deg);
+}
+
+.leaf-right-two {
+    bottom: 36px;
+    right: 40px;
+    transform: rotate(190deg) scale(.75);
+}
+
+/* STRONGER PRODUCT LIGHTING */
+
+.banner-product {
+    filter:
+        drop-shadow(0 15px 18px rgba(0,0,0,.27))
+        drop-shadow(0 0 22px rgba(215,239,151,.20));
+}
+
+
+/* OPERATIONAL INFORMATION */
+
+.info-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 8px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 16px rgba(37,42,36,.035);
+}
+
+.info-row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 17px 2px;
+    border-bottom: 1px solid var(--line);
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--olive-soft);
+    color: var(--olive-dark);
+    border-radius: 11px;
+    font-size: 18px;
+}
+
+.info-label {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.info-value {
+    text-align: right;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+/* BENEFITS */
+
+.benefits-card {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 21px 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 16px rgba(37,42,36,.035);
+}
+
+.benefit-item {
+    text-align: center;
+    padding: 5px 7px;
+    border-right: 1px solid var(--line);
+}
+
+.benefit-item:last-child {
+    border-right: none;
+}
+
+.benefit-icon {
+    font-size: 27px;
+    color: var(--olive);
+    margin-bottom: 8px;
+}
+
+.benefit-label {
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.4;
+    color: var(--ink);
+}
+
+/* ORDER */
+
+.order-card,
+.order-form-card,
+.order-success {
+    width: 100%;
+    box-sizing: border-box;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    padding: 19px;
+    margin: 15px 0;
+    box-shadow: 0 4px 16px rgba(37,42,36,.035);
+}
 
 .order-title {
-
-    color: white;
-
-    font-size: 18px;
-
-    font-weight: 700;
-
-    margin-bottom: 6px;
-
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 750;
+    margin-bottom: 5px;
 }
-
 
 .order-subtitle {
-
-    color: #cbd5e1;
-
+    color: var(--muted);
     font-size: 13px;
-
-    margin-bottom: 15px;
-
+    line-height: 1.6;
 }
-
-
-/* =====================================================
-   ORDER FORM CARD
-   ===================================================== */
-
-.order-form-card {
-
-    width: 100%;
-
-    padding: 22px;
-
-    margin-top: 12px;
-    margin-bottom: 25px;
-
-    background:
-        rgba(255, 255, 255, 0.07);
-
-    border:
-        1px solid
-        rgba(255, 255, 255, 0.12);
-
-    border-radius: 22px;
-
-    box-sizing: border-box;
-
-}
-
-
-/* =====================================================
-   ORDER SUCCESS
-   ===================================================== */
 
 .order-success {
-
-    width: 100%;
-
-    padding: 22px;
-
-    margin-top: 15px;
-    margin-bottom: 25px;
-
-    background:
-        rgba(34, 197, 94, 0.10);
-
-    border:
-        1px solid
-        rgba(34, 197, 94, 0.25);
-
-    border-radius: 22px;
-
-    box-sizing: border-box;
-
+    background: var(--olive-pale);
+    border-color: #DFE8D5;
 }
-
 
 .order-success-title {
-
-    color: #bbf7d0;
-
-    font-size: 20px;
-
-    font-weight: 800;
-
-    margin-bottom: 12px;
-
+    color: var(--olive-dark);
+    font-size: 18px;
+    font-weight: 750;
+    margin-bottom: 9px;
 }
-
 
 .order-success-text {
-
-    color: #e2e8f0;
-
+    color: var(--ink);
     font-size: 14px;
-
-    line-height: 1.7;
-
+    line-height: 1.65;
 }
 
+/* BUTTONS */
 
-/* =====================================================
-   BUTTON
-   ===================================================== */
-
-div.stButton > button {
-
-    border-radius: 14px !important;
-
-    font-weight: 700 !important;
-
-    min-height: 48px !important;
-
+div.stButton > button,
+div[data-testid="stFormSubmitButton"] button {
+    min-height: 45px;
+    border-radius: 12px;
+    font-weight: 650;
+    border: 1px solid var(--olive);
+    transition: .2s ease;
 }
 
+div.stButton > button[kind="primary"],
+div[data-testid="stFormSubmitButton"] button[kind="primary"] {
+    background: var(--olive);
+    color: white;
+}
 
-/* =====================================================
-   CHAT TITLE
-   ===================================================== */
+div.stButton > button:hover,
+div[data-testid="stFormSubmitButton"] button:hover {
+    background: var(--olive-dark);
+    color: white;
+    border-color: var(--olive-dark);
+}
+
+/* CHAT */
 
 .chat-title {
-
-    color: white;
-
+    color: var(--ink);
     font-size: 17px;
-
-    font-weight: 700;
-
-    margin-top: 20px;
-    margin-bottom: 12px;
-
+    font-weight: 750;
+    margin: 25px 0 12px;
 }
 
-
-/* =====================================================
-   FOOTER
-   ===================================================== */
-
-.kays-footer {
-
-    margin-top: 35px;
-
-    padding: 22px;
-
-    text-align: center;
-
-    color: #cbd5e1;
-
-    background:
-        rgba(255, 255, 255, 0.06);
-
-    border:
-        1px solid
-        rgba(255, 255, 255, 0.08);
-
-    border-radius: 18px;
-
-    box-sizing: border-box;
-
+div[data-testid="stChatMessage"] {
+    padding: 13px 15px;
+    margin: 9px 0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: white;
 }
 
-
-.footer-main {
-
-    color: white;
-
-    font-weight: 600;
-
-    margin-bottom: 12px;
-
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] {
+    color: var(--ink);
+    line-height: 1.65;
 }
 
-
-.footer-copy {
-
-    font-size: 13px;
-
-    color: #94a3b8;
-
+div[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
+    background: var(--olive-soft);
 }
-
-
-/* =====================================================
-   CHAT INPUT
-   ===================================================== */
 
 div[data-testid="stChatInput"] {
-
-    bottom: 15px;
-
+    bottom: 12px;
 }
 
+div[data-testid="stChatInput"] > div {
+    border: 1px solid #DFE5D8;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 4px 16px rgba(37,42,36,.07);
+}
 
 div[data-testid="stChatInput"] textarea {
-
-    border-radius: 18px !important;
-
-    background:
-        rgba(255, 255, 255, 0.10)
-        !important;
-
-    border:
-        1px solid
-        rgba(255, 255, 255, 0.18)
-        !important;
-
-    color: white !important;
-
+    color: var(--ink) !important;
 }
-
 
 div[data-testid="stChatInput"] textarea::placeholder {
-
-    color: #94a3b8 !important;
-
+    color: #92998E !important;
 }
 
+/* FORM */
 
-/* =====================================================
-   MOBILE
-   ===================================================== */
+div[data-testid="stTextInput"] input,
+div[data-testid="stNumberInput"] input,
+div[data-testid="stTextArea"] textarea {
+    border-radius: 11px;
+}
+
+/* FOOTER */
+
+.kays-footer {
+    margin-top: 28px;
+    padding: 17px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.footer-main {
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 650;
+    margin-bottom: 6px;
+}
+
+.footer-copy {
+    font-size: 12px;
+    color: #92998E;
+}
+
+/* MOBILE */
 
 @media (max-width: 600px) {
 
     .block-container {
-
-        padding-left: 14px;
-        padding-right: 14px;
-
-        padding-top: 1.2rem;
-        padding-bottom: 6rem;
-
+        padding: 1.3rem 1rem 6rem;
     }
-
 
     .kays-logo {
-
-        width: 52px;
-        height: 52px;
-
-        font-size: 30px;
-
-        border-radius: 15px;
-
+        width: 49px;
+        height: 49px;
+        flex-basis: 49px;
+        font-size: 24px;
+        border-radius: 14px;
     }
-
 
     .kays-title {
-
-        font-size: 28px;
-
+        font-size: 26px;
     }
-
 
     .kays-subtitle {
-
-        font-size: 13px;
-
+        font-size: 12px;
     }
 
+    .brand-banner {
+        min-height: 125px;
+        padding: 18px;
+        border-radius: 16px;
+    }
+
+    .banner-brand {
+        font-size: 23px;
+    }
+
+    .banner-tagline {
+        font-size: 13px;
+    }
+
+    .banner-subtagline {
+        font-size: 11px;
+    }
+
+    .banner-food {
+        font-size: 48px;
+    }
 
     .info-card {
-
-        padding: 16px;
-
-        border-radius: 18px;
-
+        padding: 5px 14px;
     }
 
-
-    .info-grid {
-
-        grid-template-columns:
-            repeat(2, 1fr);
-
-        gap: 9px;
-
+    .info-row {
+        grid-template-columns: 36px minmax(0, 1fr) auto;
+        gap: 8px;
+        padding: 15px 0;
     }
 
-
-    .info-item {
-
-        padding: 12px;
-
-    }
-
-
-    .info-value {
-
-        font-size: 12px;
-
-    }
-
-
-    .order-card {
-
-        padding: 17px;
-
-        border-radius: 18px;
-
-    }
-
-
-    .order-form-card {
-
-        padding: 17px;
-
-        border-radius: 18px;
-
-    }
-
-
-    .chat-title {
-
+    .info-icon {
+        width: 32px;
+        height: 32px;
         font-size: 16px;
-
     }
 
-}
+    .info-label,
+    .info-value {
+        font-size: 11px;
+    }
 
+    .benefits-card {
+        padding: 16px 5px;
+        border-radius: 16px;
+    }
+
+    .benefit-icon {
+        font-size: 23px;
+    }
+
+    .benefit-label {
+        font-size: 10px;
+    }
+
+    .order-card,
+    .order-form-card {
+        padding: 16px;
+    }
+
+    div[data-testid="stChatMessage"] {
+        padding: 11px 12px;
+    }
+}
 </style>
 """)
+
 
 
 # =========================================================
 # HEADER
 # =========================================================
 
+
 st.html("""
 <div class="kays-header">
-
     <div class="kays-brand">
 
-        <div class="kays-logo">
-            🎧
-        </div>
+        <div class="kays-logo">🎧</div>
 
         <div>
-
-            <div class="kays-title">
-                Mika
-            </div>
+            <div class="kays-title">Mika</div>
 
             <div class="kays-subtitle">
                 Kays Online Customer Service
             </div>
 
             <div class="kays-status">
-
                 <span class="status-dot"></span>
-
                 Always On
-
             </div>
-
         </div>
 
     </div>
-
 </div>
 """)
 
+
+# =========================================================
+# BANNER PRODUCT IMAGE
+# =========================================================
+
+BASE_DIR = Path(__file__).resolve().parent
+
+BANNER_IMAGE = (
+    BASE_DIR / "assets" / "kays_ricebowl.png"
+)
+
+banner_image_html = ""
+
+if BANNER_IMAGE.exists():
+
+    with open(BANNER_IMAGE, "rb") as image_file:
+
+        image_base64 = base64.b64encode(
+            image_file.read()
+        ).decode("utf-8")
+
+    banner_image_html = f"""
+        <img
+            class="banner-product"
+            src="data:image/png;base64,{image_base64}"
+            alt="Kays Ricebowl"
+        >
+    """
+
+else:
+
+    banner_image_html = """
+        <div class="banner-food">🍱</div>
+    """
 
 # =========================================================
 # INFORMATION CARD
 # =========================================================
 
-st.html("""
-<div class="info-card">
 
-    <div class="info-title">
-        ✨ Tentang Kays Kitchen
+# =========================================================
+# KAYS INDONESIA INFORMATION
+# =========================================================
+
+st.html(f"""
+<!-- BRAND BANNER -->
+<div class="brand-banner">
+
+<span class="banner-leaf leaf-left"></span>
+<span class="banner-leaf leaf-left-two"></span>
+<span class="banner-leaf leaf-right"></span>
+<span class="banner-leaf leaf-right-two"></span>
+
+    <div class="banner-content">
+
+        <div class="banner-brand">
+            Kays Indonesia
+        </div>
+
+        <div class="banner-tagline">
+            Keep a yummy stories
+        </div>
+
     </div>
 
-    <div class="info-grid">
+    {banner_image_html}
 
-        <div class="info-item">
+</div>
 
-            <div class="info-icon">
-                🍚
-            </div>
 
-            <div class="info-label">
-                Menu
-            </div>
+<!-- OPERATIONAL INFORMATION -->
+<div class="info-card">
 
-            <div class="info-value">
-                Ricebowl
-            </div>
+    <div class="info-row">
 
+        <div class="info-icon">◷</div>
+
+        <div class="info-label">
+            Jam Operasional
         </div>
 
-
-        <div class="info-item">
-
-            <div class="info-icon">
-                🌶️
-            </div>
-
-            <div class="info-label">
-                Varian
-            </div>
-
-            <div class="info-value">
-                Matah & Bawang
-            </div>
-
+        <div class="info-value">
+            09.00 - 21.00
         </div>
 
+    </div>
 
-        <div class="info-item">
 
-            <div class="info-icon">
-                🕘
-            </div>
+    <div class="info-row">
 
-            <div class="info-label">
-                Operasional
-            </div>
+        <div class="info-icon">⌖</div>
 
-            <div class="info-value">
-                09.00 - 21.00
-            </div>
-
+        <div class="info-label">
+            Area Delivery
         </div>
 
+        <div class="info-value">
+            Bandar Lampung
+        </div>
 
-        <div class="info-item">
+    </div>
 
-            <div class="info-icon">
-                🛵
-            </div>
 
-            <div class="info-label">
-                Delivery
-            </div>
+    <div class="info-row">
 
-            <div class="info-value">
-                Bandar Lampung
-            </div>
+        <div class="info-icon">▤</div>
 
+        <div class="info-label">
+            Pembayaran
+        </div>
+
+        <div class="info-value">
+            Transfer / QRIS
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- KAYS BENEFITS -->
+<div class="benefits-card">
+
+    <div class="benefit-item">
+
+        <div class="benefit-icon">✧</div>
+
+        <div class="benefit-label">
+            Bahan<br>Berkualitas
+        </div>
+
+    </div>
+
+
+    <div class="benefit-item">
+
+        <div class="benefit-icon">♨</div>
+
+        <div class="benefit-label">
+            Rasa<br>Authentic
+        </div>
+
+    </div>
+
+
+    <div class="benefit-item">
+
+        <div class="benefit-icon">◇</div>
+
+        <div class="benefit-label">
+            Affordable<br>Price
         </div>
 
     </div>
 
 </div>
 """)
+
 
 
 # =========================================================
@@ -969,19 +1076,22 @@ def extract_phone_number(text):
 # ORDER BUTTON
 # =========================================================
 
+
 st.html("""
 <div class="order-card">
 
     <div class="order-title">
-        🛒 Mau pesan Kays Kitchen?
+        🛒 Mau pesan Kays Indonesia?
     </div>
 
     <div class="order-subtitle">
-        Pesan langsung melalui sistem order Mika.
+        Nikmati hidangan favorit dengan rasa yang istimewa.
+        Klik tombol di bawah untuk mulai memesan.
     </div>
 
 </div>
 """)
+
 
 
 if st.button(
