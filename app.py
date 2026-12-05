@@ -289,14 +289,6 @@ st.html("""
     transform: translateY(2px);
 }
 
-
-.banner-subtagline {
-    color: #F2F4E8;
-    font-size: 14px;
-    font-weight: 500;
-    opacity: .95;
-}
-
 .banner-product {
     width: 50%;
     max-height: 195px;
@@ -349,11 +341,7 @@ st.html("""
 
     .banner-tagline {
         font-size: 12px;
-        margin: 1px 0 7px;
-    }
-
-    .banner-subtagline {
-        font-size: 11px;
+        margin: 15px 0 7px;
     }
 
     .banner-product {
@@ -697,11 +685,6 @@ div[data-testid="stTextArea"] textarea {
 
     .banner-brand {
         font-size: 23px;
-    }
-
-    .banner-tagline {
-        margin-left: 6px;
-        font-size: 11px;
     }
 
     .banner-food {
