@@ -272,20 +272,23 @@ st.html("""
 
 .banner-brand {
     color: #20251B;
-    font-size: 38px;
+    font-size: 36px;
     font-weight: 800;
-    line-height: 1.15;
-    margin-bottom: 12px;
+    line-height: 1.05;
+    margin-bottom: 3px;
     letter-spacing: -0.6px;
-    transform: translate(12px, 8px);
+    transform: translate(12px, 4px);
 }
 
 .banner-tagline {
     color: #20251B;
-    font-size: 12px;
-    font-weight: 750;
+    font-size: 14px;
+    font-weight: 650;
     opacity: 1;
+
     margin-left: 12px;
+    margin-top: 0;
+    line-height: 1.1;
     transform: translateY(2px);
 }
 
@@ -684,12 +687,14 @@ div[data-testid="stTextArea"] textarea {
     }
 
     .banner-brand {
-        font-size: 23px;
+        font-size: 27px;
+        margin-bottom: 3px;
+        transform: translate(5px, 3px);
     }
 
     .banner-tagline {
-        margin-left: 6px;
         font-size: 11px;
+        margin-left: 5px;
     }
 
     .banner-food {
