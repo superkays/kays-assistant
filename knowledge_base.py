@@ -14,6 +14,12 @@ MENU:
 
 2. Kays Ricebowl - Rp18.000
    Varian: Sambal Bawang
+   
+3. Homemade Sushi - Rp15.000
+
+4. Mango Sticky Rice - Rp15.000
+
+5. Korean Garlic Bread - Rp15.000
 
 
 OPERASIONAL:
