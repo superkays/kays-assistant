@@ -349,7 +349,7 @@ st.html("""
 
     .banner-tagline {
         font-size: 12px;
-        margin: 7px 0 7px;
+        margin: 1px 0 7px;
     }
 
     .banner-subtagline {
