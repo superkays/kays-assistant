@@ -700,10 +700,7 @@ div[data-testid="stTextArea"] textarea {
     }
 
     .banner-tagline {
-        font-size: 13px;
-    }
-
-    .banner-subtagline {
+        margin-left: 5px;
         font-size: 11px;
     }
 
@@ -2495,7 +2492,7 @@ def has_complete_complaint_data(text):
 # =========================================================
 
 prompt = st.chat_input(
-    "Tulis pesan kamu..."
+    "Ketik disini"
 )
 
 
