@@ -687,6 +687,11 @@ div[data-testid="stTextArea"] textarea {
         font-size: 23px;
     }
 
+    .banner-tagline {
+        margin-left: 6px;
+        font-size: 11px;
+    }
+
     .banner-food {
         font-size: 48px;
     }
