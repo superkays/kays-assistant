@@ -282,7 +282,7 @@ st.html("""
 
 .banner-tagline {
     color: #20251B;
-    font-size: 12px;
+    font-size: 10x;
     font-weight: 750;
     opacity: 1;
     margin-left: 12px;
@@ -340,8 +340,8 @@ st.html("""
     }
 
     .banner-tagline {
-        font-size: 12px;
-        margin: 15px 0 7px;
+        font-size: 10px;
+        margin: 7px 0 7px;
     }
 
     .banner-product {
